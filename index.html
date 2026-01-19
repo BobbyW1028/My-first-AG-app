@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一句 - 励志名言</title>
+    <meta name="description" content="每日一句励志名言，给你带来正能量">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景图片层 */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 0.8s ease-in-out;
+            z-index: -2;
+        }
+
+        .background.fade-out {
+            opacity: 0;
+        }
+
+        /* 暗色遮罩层 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg,
+                    rgba(0, 0, 0, 0.4) 0%,
+                    rgba(0, 0, 0, 0.6) 50%,
+                    rgba(0, 0, 0, 0.4) 100%);
+            z-index: -1;
+        }
+
+        /* 内容容器 */
+        .container {
+            text-align: center;
+            padding: 40px;
+            max-width: 900px;
+            width: 90%;
+        }
+
+        /* 名言文字 */
+        .quote {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.8;
+            text-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.5),
+                0 4px 8px rgba(0, 0, 0, 0.3),
+                0 8px 16px rgba(0, 0, 0, 0.2);
+            letter-spacing: 2px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .quote.fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        /* 装饰性引号 */
+        .quote::before {
+            content: '"';
+            display: block;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.3);
+            line-height: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .quote::after {
+            content: '"';
+            display: block;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.3);
+            line-height: 0.5;
+            margin-top: 30px;
+        }
+
+        /* 底部控制区域 */
+        .bottom-controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* 换一句按钮 */
+        .refresh-btn {
+            padding: 16px 48px;
+            font-size: 18px;
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 500;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.7);
+            transform: scale(1.05);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 社交分享按钮容器 */
+        .share-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* 社交分享按钮 */
+        .share-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .share-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .share-btn svg {
+            width: 24px;
+            height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        /* X (Twitter) */
+        .share-btn.twitter:hover {
+            background: #000000;
+            border-color: #000000;
+        }
+
+        .share-btn.twitter svg {
+            fill: #ffffff;
+        }
+
+        /* Facebook */
+        .share-btn.facebook:hover {
+            background: #1877F2;
+            border-color: #1877F2;
+        }
+
+        .share-btn.facebook svg {
+            fill: #ffffff;
+        }
+
+        /* WeChat */
+        .share-btn.wechat:hover {
+            background: #07C160;
+            border-color: #07C160;
+        }
+
+        .share-btn.wechat svg {
+            fill: #ffffff;
+        }
+
+        /* Instagram */
+        .share-btn.instagram:hover {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            border-color: transparent;
+        }
+
+        .share-btn.instagram svg {
+            fill: #ffffff;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0, 0, 0, 0.85);
+            color: #ffffff;
+            padding: 20px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            max-width: 90%;
+            line-height: 1.6;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* 页面加载动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            animation: fadeIn 1s ease-out;
+        }
+
+        /* 小屏幕适配 */
+        @media (max-width: 600px) {
+
+            .quote::before,
+            .quote::after {
+                font-size: 50px;
+            }
+
+            .bottom-controls {
+                bottom: 30px;
+                gap: 20px;
+            }
+
+            .refresh-btn {
+                padding: 14px 36px;
+                font-size: 16px;
+            }
+
+            .share-container {
+                gap: 16px;
+            }
+
+            .share-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .share-btn svg {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background" id="background"></div>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <p class="quote" id="quote"></p>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 底部控制区域 -->
+    <div class="bottom-controls">
+        <button class="refresh-btn" id="refreshBtn" onclick="changeQuote()">换 一 句</button>
+
+        <!-- 社交分享按钮 -->
+        <div class="share-container">
+            <!-- X (Twitter) -->
+            <div class="share-btn twitter" onclick="shareToTwitter()" title="分享到 X">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+            </div>
+
+            <!-- Facebook -->
+            <div class="share-btn facebook" onclick="shareToFacebook()" title="分享到 Facebook">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+            </div>
+
+            <!-- WeChat -->
+            <div class="share-btn wechat" onclick="shareToWeChat()" title="分享到微信">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.269-.03-.406-.032zm-1.9 2.895c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z" />
+                </svg>
+            </div>
+
+            <!-- Instagram -->
+            <div class="share-btn instagram" onclick="shareToInstagram()" title="分享到 Instagram">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 名言和背景图数据
+        const quotes = [
+            {
+                text: "种一棵树最好的时间是十年前，其次是现在。",
+                image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80"
+            },
+            {
+                text: "生活不是等待暴风雨过去，而是学会在雨中跳舞。",
+                image: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=1920&q=80"
+            },
+            {
+                text: "星星发光是为了让每一个人有一天都能找到属于自己的星星。",
+                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=80"
+            },
+            {
+                text: "把脸迎向阳光，就看不到阴影。",
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&q=80"
+            },
+            {
+                text: "勇敢不是不害怕，而是害怕的时候仍然前行。",
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80"
+            },
+            {
+                text: "每一个不曾起舞的日子，都是对生命的辜负。",
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80"
+            },
+            {
+                text: "山高路远，看世界，也找自己。",
+                image: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1920&q=80"
+            }
+        ];
+
+        let currentIndex = -1;
+
+        // 获取随机索引（避免重复）
+        function getRandomIndex() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * quotes.length);
+            } while (newIndex === currentIndex && quotes.length > 1);
+            return newIndex;
+        }
+
+        // 预加载图片
+        function preloadImage(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(url);
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        // 切换名言和背景
+        async function changeQuote() {
+            const quoteElement = document.getElementById('quote');
+            const backgroundElement = document.getElementById('background');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            // 禁用按钮防止重复点击
+            refreshBtn.disabled = true;
+
+            // 获取新的随机索引
+            currentIndex = getRandomIndex();
+            const newQuote = quotes[currentIndex];
+
+            // 预加载新图片
+            try {
+                await preloadImage(newQuote.image);
+            } catch (e) {
+                console.log('Image preload failed, continuing anyway');
+            }
+
+            // 添加淡出效果
+            quoteElement.classList.add('fade-out');
+            backgroundElement.classList.add('fade-out');
+
+            // 等待淡出动画完成
+            setTimeout(() => {
+                // 更新内容
+                quoteElement.textContent = newQuote.text;
+                backgroundElement.style.backgroundImage = `url('${newQuote.image}')`;
+
+                // 移除淡出效果，触发淡入
+                quoteElement.classList.remove('fade-out');
+                backgroundElement.classList.remove('fade-out');
+
+                // 重新启用按钮
+                setTimeout(() => {
+                    refreshBtn.disabled = false;
+                }, 300);
+            }, 500);
+        }
+
+        // 页面加载时显示第一句
+        window.addEventListener('DOMContentLoaded', () => {
+            currentIndex = getRandomIndex();
+            const firstQuote = quotes[currentIndex];
+
+            document.getElementById('quote').textContent = firstQuote.text;
+            document.getElementById('background').style.backgroundImage = `url('${firstQuote.image}')`;
+        });
+
+        // 支持键盘空格键切换
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !document.getElementById('refreshBtn').disabled) {
+                e.preventDefault();
+                changeQuote();
+            }
+        });
+
+        // ==================== 社交分享功能 ====================
+
+        // 获取当前名言
+        function getCurrentQuote() {
+            return document.getElementById('quote').textContent;
+        }
+
+        // 显示 Toast 提示
+        function showToast(message, duration = 2500) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // 分享到 Twitter/X
+        function shareToTwitter() {
+            const quote = getCurrentQuote();
+            const text = encodeURIComponent(`「${quote}」\n\n—— 每日一句`);
+            const url = `https://twitter.com/intent/tweet?text=${text}`;
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+
+        // 分享到 Facebook
+        function shareToFacebook() {
+            const quote = getCurrentQuote();
+            const text = encodeURIComponent(`「${quote}」—— 每日一句`);
+            const url = `https://www.facebook.com/sharer/sharer.php?quote=${text}`;
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+
+        // 分享到微信（复制到剪贴板）
+        async function shareToWeChat() {
+            const quote = getCurrentQuote();
+            const text = `「${quote}」\n\n—— 每日一句`;
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('✅ 名言已复制，请打开微信粘贴分享');
+            } catch (err) {
+                // 降级方案：使用传统复制方法
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('✅ 名言已复制，请打开微信粘贴分享');
+                } catch (e) {
+                    showToast('❌ 复制失败，请手动复制');
+                }
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // 分享到 Instagram
+        function shareToInstagram() {
+            showToast('📸 请截图后打开 Instagram 分享');
+        }
+    </script>
+</body>
+
+</html>
